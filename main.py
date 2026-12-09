@@ -110,9 +110,10 @@ def solve(data):
             buckets = [[] for _ in range(size)]
             buckets[0].append(s)
             cur = 0
+            cur_idx = 0
             pending = 1
             while pending and rem:
-                b = buckets[cur % size]
+                b = buckets[cur_idx]
                 while b:
                     u = b.pop()
                     pending -= 1
@@ -124,14 +125,21 @@ def solve(data):
                             break
                     for p in adj[u]:
                         v = p >> 40
-                        nd = cur + (p & MASK40)
+                        w = p & MASK40
+                        nd = cur + w
                         if nd < dist[v]:
                             if many and dist[v] == INF:
                                 touched.append(v)
                             dist[v] = nd
-                            buckets[nd % size].append(v)
+                            idx = cur_idx + w
+                            if idx >= size:
+                                idx -= size
+                            buckets[idx].append(v)
                             pending += 1
                 cur += 1
+                cur_idx += 1
+                if cur_idx == size:
+                    cur_idx = 0
         elif rem and lowdeg:
             heap = [(0, s)]
             while heap and rem:
